@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Tigrinho do RB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  margin: 20px 0;
+}
+
+p {
+  font-size: 18px;
+}
+
+.slot {
+  max-width: 360px;
+  margin: 20px auto;
+  border: 3px solid #ffd700;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.cell {
+  background: #111;
+  border-radius: 10px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell img {
+  width: 60px;
+}
+
+.controls {
+  margin-top: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  font-size: 20px;
+  font-weight: bold;
+  background: #ffd700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+.bigwin {
+  animation: piscar 0.2s infinite alternate;
+}
+
+@keyframes piscar {
+  from { box-shadow: 0 0 10px gold; }
+  to { box-shadow: 0 0 30px gold; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐯 Tigrinho do RB</h1>
+
+<p>
+Saldo: <b id="saldo"></b> |
+Vitórias: <b id="wins"></b>
+</p>
+
+<div class="slot" id="slot">
+  <div class="grid">
+    <div class="cell"><img id="c1" src="img/coin.png"></div>
+    <div class="cell"><img id="c2" src="img/coin.png"></div>
+    <div class="cell"><img id="c3" src="img/coin.png"></div>
+
+    <div class="cell"><img id="c4" src="img/coin.png"></div>
+    <div class="cell"><img id="c5" src="img/coin.png"></div>
+    <div class="cell"><img id="c6" src="img/coin.png"></div>
+
+    <div class="cell"><img id="c7" src="img/coin.png"></div>
+    <div class="cell"><img id="c8" src="img/coin.png"></div>
+    <div class="cell"><img id="c9" src="img/coin.png"></div>
+  </div>
+
+  <div class="controls">
+    <button onclick="spin()">GIRAR</button>
+  </div>
+</div>
+
+<script>
+const cells = [];
+for (let i = 1; i <= 9; i++) {
+  cells.push(document.getElementById("c" + i));
+}
+
+let saldo = 10000;
+let wins = 0;
+
+const chances = [
+  { mult: 0, chance: 50 },
+  { mult: 20, chance: 20 },
+  { mult: 50, chance: 18 },
+  { mult: 100, chance: 12 }
+];
+
+function sortearMultiplicador() {
+  let r = Math.random() * 100;
+  let soma = 0;
+  for (let c of chances) {
+    soma += c.chance;
+    if (r <= soma) return c.mult;
+  }
+  return 0;
+}
+
+function spin() {
+  if (saldo <= 0) return;
+
+  saldo -= 1;
+
+  const mult = sortearMultiplicador();
+  let img = "img/coin.png";
+
+  if (mult === 20) img = "img/diamond.png";
+  if (mult === 50) img = "img/crown.png";
+  if (mult === 100) {
+    img = "img/tiger_gold.png";
+    wins++;
+    slot.classList.add("bigwin");
+    setTimeout(() => slot.classList.remove("bigwin"), 1000);
+  }
+
+  cells.forEach(c => c.src = img);
+
+  if (mult > 0) saldo += mult;
+
+  document.getElementById("saldo").innerText = saldo;
+  document.getElementById("wins").innerText = wins;
+}
+
+document.getElementById("saldo").innerText = saldo;
+document.getElementById("wins").innerText = wins;
+</script>
+
+</body>
+</html>
